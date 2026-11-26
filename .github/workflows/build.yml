@@ -63,16 +63,31 @@ jobs:
 
           final flutterLocalNotificationsPlugin = FlutterLocalNotificationsPlugin();
 
-          void main() async {
+                    void main() {
             WidgetsFlutterBinding.ensureInitialized();
-            await MobileAds.instance.initialize();
-            await _initNotifications();
             runApp(const RzKharchDiaryApp());
+            _initBackgroundServices();
+          }
+
+          Future<void> _initBackgroundServices() async {
+            try {
+              await MobileAds.instance.initialize();
+            } catch (e) {
+              debugPrint('AdMob init error: $e');
+            }
+            try {
+              await _initNotifications();
+            } catch (e) {
+              debugPrint('Notification init error: $e');
+            }
           }
 
           Future<void> _initNotifications() async {
             tz.initializeTimeZones();
-            const androidSettings = AndroidInitializationSettings('@mipmap/launcher_icon');
+            try {
+              tz.setLocalLocation(tz.getLocation('Asia/Kolkata'));
+            } catch (_) {}
+            const androidSettings = AndroidInitializationSettings('@mipmap/ic_launcher');
             const initSettings = InitializationSettings(android: androidSettings);
             await flutterLocalNotificationsPlugin.initialize(initSettings);
             final androidPlugin = flutterLocalNotificationsPlugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
@@ -107,11 +122,12 @@ jobs:
           }
 
           tz.TZDateTime _nextInstanceOfTime(int hour, int minute) {
-            final now = DateTime.now();
-            var scheduled = DateTime(now.year, now.month, now.day, hour, minute);
+            final now = tz.TZDateTime.now(tz.local);
+            var scheduled = tz.TZDateTime(tz.local, now.year, now.month, now.day, hour, minute);
             if (scheduled.isBefore(now)) scheduled = scheduled.add(const Duration(days: 1));
-            return tz.TZDateTime.from(scheduled, tz.local);
+            return scheduled;
           }
+          
 
           class RzKharchDiaryApp extends StatelessWidget {
             const RzKharchDiaryApp({super.key});
