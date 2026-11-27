@@ -192,7 +192,7 @@ jobs:
               super.initState();
               _loadData();
               _bannerAd = BannerAd(
-                adUnitId: 'ca-app-pub-8588358418138615/9227319870',
+                adUnitId: 'ca-app-pub-8588358418138615/8714800160',
                 request: const AdRequest(),
                 size: AdSize.banner,
                 listener: BannerAdListener(
@@ -205,7 +205,7 @@ jobs:
 
             void _loadInterstitial() {
               InterstitialAd.load(
-                adUnitId: 'ca-app-pub-8588358418138615/1801235267',
+                adUnitId: 'ca-app-pub-8588358418138615/3506957473',
                 request: const AdRequest(),
                 adLoadCallback: InterstitialAdLoadCallback(
                   onAdLoaded: (ad) => _interstitialAd = ad,
